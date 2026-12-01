@@ -186,8 +186,8 @@
         <div class="app-title">🔞 Private Club</div>
         <select class="city-selector" id="cityFilter" onchange="filterByCity(this.value)">
             <option value="all">Все города</option>
-            <option value="МСК">Москва</option>
-            <option value="СПБ">Санкт-Петербург</option>
+            <option value="Москва">Москва</option>
+            <option value="СПб">Санкт-Петербург</option>
         </select>
     </div>
 
@@ -212,7 +212,7 @@
             <div class="params-grid">
                 <div class="param-item">
                     <span class="param-label">Город</span>
-                    <span class="param-value" id="pCity">СПБ</span>
+                    <span class="param-value" id="pCity">СПб</span>
                 </div>
                 <div class="param-item">
                     <span class="param-label">Район</span>
@@ -250,7 +250,8 @@
     if(tg && tg.expand) tg.expand(); 
 
     // ГЕНЕРАЦИЯ ДАННЫХ
-    const cities = ['МСК', 'СПБ'];
+    // ВАЖНО: Значения городов должны совпадать с value в <select> выше!
+    const cities = ['Москва', 'СПб'];
     const districtsMSK = ['Центр', 'Арбат', 'Хамовники', 'Замоскворечье', 'Таганка', 'Тверской'];
     const districtsSPB = ['Центр', 'Петроградка', 'Василеостровская', 'Приморский', 'Московский', 'Невский'];
     const names = ['Олег', 'Дмитрий', 'Сергей', 'Андрей', 'Максим', 'Игорь', 'Павел', 'Артем', 'Кирилл', 'Николай', 'Влад', 'Егор'];
@@ -273,7 +274,7 @@
             age: 30 + Math.floor(Math.random()*15),
             height: 155 + Math.floor(Math.random()*20),
             weight: 45 + Math.floor(Math.random()*15),
-            district: c === 'МСК' ? districtsMSK[Math.floor(Math.random()*districtsMSK.length)] : districtsSPB[Math.floor(Math.random()*districtsSPB.length)],
+            district: c === 'Москва' ? districtsMSK[Math.floor(Math.random()*districtsMSK.length)] : districtsSPB[Math.floor(Math.random()*districtsSPB.length)],
             desc: 'Опытная пара. Только верификация. Безопасно. Есть стоп-слово.',
             contact: fakeUser
         });
@@ -295,6 +296,12 @@
         
         const filtered = currentFilter === 'all' ? parties : parties.filter(p => p.city === currentFilter);
         
+        // Если ничего не найдено (на всякий случай)
+        if(filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--tg-hint-color);">Объявлений в этом городе пока нет :(</div>';
+            return;
+        }
+
         filtered.forEach(p => {
             const card = document.createElement('div');
             card.className = 'card';
@@ -357,7 +364,7 @@
             age: 30 + Math.floor(Math.random()*15),
             height: 160 + Math.floor(Math.random()*15),
             weight: 50 + Math.floor(Math.random()*10),
-            district: c === 'МСК' ? districtsMSK[0] : districtsSPB[0],
+            district: c === 'Москва' ? districtsMSK[0] : districtsSPB[0],
             desc: 'Свежее объявление. Успей первым!',
             contact: '@' + name.substring(0,2).toLowerCase() + 'new***',
             isNew: true
