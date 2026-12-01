@@ -187,7 +187,7 @@
         <select class="city-selector" id="cityFilter" onchange="filterByCity(this.value)">
             <option value="all">Все города</option>
             <option value="Москва">Москва</option>
-            <option value="СПб">Санкт-Петербург</option>
+            <option value="Санкт-Петербург">Санкт-Петербург</option>
         </select>
     </div>
 
@@ -212,7 +212,7 @@
             <div class="params-grid">
                 <div class="param-item">
                     <span class="param-label">Город</span>
-                    <span class="param-value" id="pCity">СПб</span>
+                    <span class="param-value" id="pCity">Санкт-Петербург</span>
                 </div>
                 <div class="param-item">
                     <span class="param-label">Район</span>
@@ -250,8 +250,8 @@
     if(tg && tg.expand) tg.expand(); 
 
     // ГЕНЕРАЦИЯ ДАННЫХ
-    // ВАЖНО: Значения городов должны совпадать с value в <select> выше!
-    const cities = ['Москва', 'СПб'];
+    // ВАЖНО: Значения городов должны ТОЧНО совпадать с value в <select> выше!
+    const cities = ['Москва', 'Санкт-Петербург'];
     const districtsMSK = ['Центр', 'Арбат', 'Хамовники', 'Замоскворечье', 'Таганка', 'Тверской'];
     const districtsSPB = ['Центр', 'Петроградка', 'Василеостровская', 'Приморский', 'Московский', 'Невский'];
     const names = ['Олег', 'Дмитрий', 'Сергей', 'Андрей', 'Максим', 'Игорь', 'Павел', 'Артем', 'Кирилл', 'Николай', 'Влад', 'Егор'];
