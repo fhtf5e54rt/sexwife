@@ -7,377 +7,219 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --tg-bg-color: #ffffff;
-            --tg-text-color: #000000;
-            --tg-hint-color: #999999;
-            --tg-link-color: #3390ec;
-            --tg-button-color: #3390ec;
-            --tg-button-text-color: #ffffff;
-            --tg-secondary-bg-color: #f4f4f5;
-            --tg-section-bg-color: #ffffff;
-            --tg-header-bg-color: #ffffff;
+            --tg-bg: #ffffff;
+            --tg-text: #000000;
+            --tg-hint: #999999;
+            --tg-blue: #3390ec;
+            --tg-secondary: #f4f4f5;
             
             @media (prefers-color-scheme: dark) {
-                --tg-bg-color: #1c1c1e;
-                --tg-text-color: #ffffff;
-                --tg-hint-color: #aaaaaa;
-                --tg-secondary-bg-color: #2c2c2e;
-                --tg-section-bg-color: #1c1c1e;
-                --tg-header-bg-color: #1c1c1e;
+                --tg-bg: #1c1c1e;
+                --tg-text: #ffffff;
+                --tg-hint: #aaaaaa;
+                --tg-secondary: #2c2c2e;
             }
         }
 
-        * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
         
-        body { 
-            background-color: var(--tg-secondary-bg-color); 
-            color: var(--tg-text-color); 
-            min-height: 100vh; 
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+        body { background-color: var(--tg-secondary); color: var(--tg-text); min-height: 100vh; }
 
         /* HEADER */
-        .app-header {
-            background-color: var(--tg-header-bg-color);
-            padding: 12px 16px;
-            position: sticky;
-            top: 0;
-            z-index: 50;
+        .header {
+            background-color: var(--tg-bg);
+            padding: 16px;
+            position: sticky; top: 0; z-index: 50;
             border-bottom: 1px solid rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; align-items: center;
         }
-        .app-title { font-size: 20px; font-weight: 700; }
-        .city-selector {
-            background: var(--tg-secondary-bg-color);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            color: var(--tg-text-color);
-            outline: none;
-        }
+        .title { font-size: 20px; font-weight: 700; }
 
-        /* CATALOG GRID */
-        #catalog { padding: 16px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        /* GRID */
+        .container { padding: 16px; max-width: 1200px; margin: 0 auto; }
         .grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 12px;
         }
-        @media(min-width: 768px) {
-            .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-        }
+        @media(min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+        @media(min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 
         .card {
-            background: var(--tg-section-bg-color); border-radius: 12px; overflow: hidden;
-            cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: transform 0.1s;
-            position: relative; display: flex; flex-direction: column;
+            background: var(--tg-bg); border-radius: 12px; overflow: hidden;
+            cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
         }
-        .card:active { transform: scale(0.98); }
+        .card:active { transform: scale(0.98); transition: 0.1s; }
         
         .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
-        .card-city { font-size: 11px; color: var(--tg-hint-color); text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
-        .card-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
-        .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
-        .tag { font-size: 10px; background: var(--tg-secondary-bg-color); padding: 2px 6px; border-radius: 4px; color: var(--tg-hint-color); }
+        .city-tag { font-size: 10px; color: var(--tg-hint); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+        .card-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
         
-        /* РАЗМЫТЫЙ КОНТАКТ В КАРТОЧКЕ */
-        .blurred-contact {
-            margin-top: auto;
-            background: var(--tg-secondary-bg-color);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--tg-text-color);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .blurred-box {
+            margin-top: auto; background: var(--tg-secondary);
+            padding: 8px; border-radius: 8px; font-size: 12px;
+            position: relative; overflow: hidden; display: flex; align-items: center; gap: 6px;
         }
-        .blur-overlay {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 40px;
-            background: linear-gradient(to right, transparent, var(--tg-secondary-bg-color));
-            pointer-events: none;
-        }
-        .lock-icon-small { font-size: 14px; opacity: 0.7; }
+        .blur-text { filter: blur(4px); user-select: none; white-space: nowrap; }
+        .lock-icon { font-size: 12px; opacity: 0.6; }
 
-        .badge-new {
-            position: absolute; top: 8px; right: 8px; background: var(--tg-button-color); color: white;
-            padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; z-index: 2;
+        /* MODAL */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); 
+            z-index: 100; align-items: flex-end; justify-content: center;
         }
+        @media(min-width: 768px) { .modal-overlay { align-items: center; } }
 
-        /* PROFILE MODAL */
-        #profile-modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
-            align-items: flex-end; justify-content: center; backdrop-filter: blur(2px);
-        }
-        @media(min-width: 768px) {
-            #profile-modal { align-items: center; }
-        }
-        
-        .modal-sheet {
-            background: var(--tg-bg-color); width: 100%; max-width: 500px; 
+        .modal {
+            background: var(--tg-bg); width: 100%; max-width: 450px; 
             border-radius: 20px 20px 0 0; padding: 24px; position: relative;
-            max-height: 90vh; overflow-y: auto;
-            animation: slideUp 0.3s ease-out;
+            animation: slideUp 0.3s ease;
         }
-        @media(min-width: 768px) {
-            .modal-sheet { border-radius: 20px; }
-        }
+        @media(min-width: 768px) { .modal { border-radius: 20px; } }
         @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
 
-        .close-modal { position: absolute; top: 16px; right: 16px; font-size: 24px; cursor: pointer; color: var(--tg-hint-color); background: none; border: none; }
+        .close-btn { position: absolute; top: 16px; right: 16px; font-size: 24px; cursor: pointer; border: none; background: none; color: var(--tg-hint); }
         
-        .profile-header { display: flex; gap: 16px; margin-bottom: 20px; align-items: center; }
-        .profile-avatar { 
-            width: 80px; height: 80px; border-radius: 50%; background: var(--tg-secondary-bg-color); 
-            display: flex; align-items: center; justify-content: center; font-size: 32px;
-            flex-shrink: 0;
-        }
-        .profile-info h2 { font-size: 20px; margin-bottom: 4px; }
-        .profile-status { color: var(--tg-link-color); font-size: 14px; font-weight: 500; }
-
-        .params-grid { 
-            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; 
-            background: var(--tg-secondary-bg-color); padding: 16px; border-radius: 12px;
-        }
-        .param-item { display: flex; flex-direction: column; gap: 4px; }
-        .param-label { font-size: 12px; color: var(--tg-hint-color); }
-        .param-value { font-size: 15px; font-weight: 500; }
-
-        .desc-block { margin-bottom: 24px; font-size: 15px; line-height: 1.5; color: var(--tg-text-color); }
-        .desc-label { font-size: 13px; color: var(--tg-hint-color); margin-bottom: 8px; display: block; }
-
-        /* ПОЛНЫЙ КОНТАКТ В ПРОФИЛЕ (ТОЖЕ РАЗМЫТЫЙ ДЛЯ ТЕСТА) */
-        .full-contact-block {
-            background: var(--tg-secondary-bg-color);
-            padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .contact-label { font-size: 12px; color: var(--tg-hint-color); margin-bottom: 8px; display: block; }
-        .contact-value { 
-            font-size: 18px; font-weight: 700; letter-spacing: 1px; 
-            filter: blur(5px); user-select: none; transition: filter 0.3s;
-        }
+        .profile-head { display: flex; gap: 16px; margin-bottom: 20px; align-items: center; }
+        .avatar { width: 70px; height: 70px; border-radius: 50%; background: var(--tg-secondary); display: flex; align-items: center; justify-content: center; font-size: 30px; }
         
-        .action-btn {
-            background: var(--tg-button-color); color: white; width: 100%; padding: 16px;
-            border-radius: 12px; font-size: 17px; font-weight: 600; border: none; cursor: pointer;
-            text-align: center; text-decoration: none; display: block;
+        .params { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; background: var(--tg-secondary); padding: 16px; border-radius: 12px; }
+        .param-label { font-size: 11px; color: var(--tg-hint); display: block; margin-bottom: 2px; }
+        .param-val { font-size: 14px; font-weight: 600; }
+
+        .big-blur { 
+            background: var(--tg-secondary); padding: 16px; border-radius: 12px; 
+            text-align: center; margin-bottom: 20px; 
+        }
+        .big-blur-text { font-size: 20px; font-weight: 700; filter: blur(6px); user-select: none; margin-top: 8px; }
+
+        .btn {
+            background: var(--tg-blue); color: white; width: 100%; padding: 16px;
+            border-radius: 12px; font-size: 16px; font-weight: 600; border: none; 
+            text-align: center; text-decoration: none; display: block; cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER -->
-    <div class="app-header">
-        <div class="app-title">🔞 Private Club</div>
-        <select class="city-selector" id="cityFilter" onchange="filterByCity(this.value)">
-            <option value="all">Все города</option>
-            <option value="Москва">Москва</option>
-            <option value="Санкт-Петербург">Санкт-Петербург</option>
-        </select>
+    <div class="header">
+        <div class="title">🔞 Private Club</div>
     </div>
 
-    <!-- CATALOG -->
-    <div id="catalog">
-        <div class="grid" id="partiesGrid"></div>
+    <div class="container">
+        <div class="grid" id="grid"></div>
     </div>
 
-    <!-- PROFILE MODAL -->
-    <div id="profile-modal" onclick="if(event.target === this) closeModal()">
-        <div class="modal-sheet">
-            <button class="close-modal" onclick="closeModal()">✕</button>
-            
-            <div class="profile-header">
-                <div class="profile-avatar" id="pAvatar">👤</div>
-                <div class="profile-info">
-                    <h2 id="pName">Имя Хоста</h2>
-                    <div class="profile-status" id="pStatus">🟢 Онлайн • Верифицирован</div>
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="profile-head">
+                <div class="avatar">👤</div>
+                <div>
+                    <h2 id="m-name" style="margin-bottom:4px;">Имя</h2>
+                    <div style="color:var(--tg-blue); font-size:13px;">🟢 Онлайн • Верифицирован</div>
                 </div>
             </div>
 
-            <div class="params-grid">
-                <div class="param-item">
-                    <span class="param-label">Город</span>
-                    <span class="param-value" id="pCity">Санкт-Петербург</span>
-                </div>
-                <div class="param-item">
-                    <span class="param-label">Район</span>
-                    <span class="param-value" id="pDistrict">Центр</span>
-                </div>
-                <div class="param-item">
-                    <span class="param-label">Возраст жены</span>
-                    <span class="param-value" id="pAge">34 года</span>
-                </div>
-                <div class="param-item">
-                    <span class="param-label">Параметры</span>
-                    <span class="param-value" id="pParams">170 / 55</span>
-                </div>
+            <div class="params">
+                <div><span class="param-label">Город</span><span class="param-val" id="m-city">-</span></div>
+                <div><span class="param-label">Район</span><span class="param-val" id="m-district">-</span></div>
+                <div><span class="param-label">Возраст</span><span class="param-val" id="m-age">-</span></div>
+                <div><span class="param-label">Параметры</span><span class="param-val" id="m-stats">-</span></div>
             </div>
 
-            <div class="desc-block">
-                <span class="desc-label">Описание:</span>
-                <p id="pDesc">Текст описания...</p>
+            <div style="margin-bottom:20px; font-size:14px; line-height:1.5;" id="m-desc">Описание...</div>
+
+            <div class="big-blur">
+                <div style="font-size:11px; color:var(--tg-hint);">Контакт для верификации:</div>
+                <div class="big-blur-text" id="m-contact">@user***</div>
             </div>
 
-            <!-- БЛОК КОНТАКТА В ПРОФИЛЕ -->
-            <div class="full-contact-block">
-                <span class="contact-label">Telegram хоста (для верификации):</span>
-                <div class="contact-value" id="pContactBlur">@Ak********</div>
-            </div>
-
-            <a href="#" class="action-btn" id="pContactBtn">✈️ Написать и получить полный контакт</a>
+            <a href="#" class="btn" id="m-link">✈️ Написать хосту</a>
         </div>
     </div>
 
 <script>
-    const TG_USERNAME = 'Hsusisehv'; // ТВОЙ НИК ДЛЯ ПРИЕМА ЗАЯВОК
-
-    const tg = window.Telegram.WebApp;
-    if(tg && tg.expand) tg.expand(); 
-
-    // ГЕНЕРАЦИЯ ДАННЫХ
-    // ВАЖНО: Значения городов должны ТОЧНО совпадать с value в <select> выше!
+    const MY_TG = 'Hsusisehv'; // ТВОЙ НИК
+    
+    // Данные
     const cities = ['Москва', 'Санкт-Петербург'];
-    const districtsMSK = ['Центр', 'Арбат', 'Хамовники', 'Замоскворечье', 'Таганка', 'Тверской'];
-    const districtsSPB = ['Центр', 'Петроградка', 'Василеостровская', 'Приморский', 'Московский', 'Невский'];
-    const names = ['Олег', 'Дмитрий', 'Сергей', 'Андрей', 'Максим', 'Игорь', 'Павел', 'Артем', 'Кирилл', 'Николай', 'Влад', 'Егор'];
-    const titles = ['Муж куколд, ищем быка', 'Жена хочет молодого', 'Куколдинг первый раз', 'Семья ищет третьего', 'Нужен бык на вечер', 'MILF ждет'];
-    
-    let parties = [];
-    
-    // Создаем 40 объявлений
+    const districtsMsk = ['Центр', 'Арбат', 'Хамовники', 'Таганка'];
+    const districtsSpb = ['Центр', 'Петроградка', 'Василеостровская', 'Невский'];
+    const names = ['Олег', 'Дмитрий', 'Сергей', 'Андрей', 'Макс', 'Игорь', 'Павел', 'Артем', 'Кирилл', 'Николай'];
+    const titles = ['Муж куколд, ищем быка', 'Жена хочет молодого', 'Куколдинг первый раз', 'Семья ищет третьего', 'MILF ждет'];
+
+    let ads = [];
+
+    // Генерация 40 объявлений
     for(let i=0; i<40; i++) {
-        const c = cities[Math.floor(Math.random()*2)];
-        const name = names[Math.floor(Math.random()*names.length)];
-        // Генерируем фейковый юзернейм для размытия
-        const fakeUser = '@' + name.substring(0,2).toLowerCase() + 'k' + Math.floor(Math.random()*100) + '***';
+        const city = cities[Math.floor(Math.random() * 2)];
+        const name = names[Math.floor(Math.random() * names.length)];
+        const district = city === 'Москва' 
+            ? districtsMsk[Math.floor(Math.random() * districtsMsk.length)] 
+            : districtsSpb[Math.floor(Math.random() * districtsSpb.length)];
         
-        parties.push({
-            id: i+1,
-            city: c,
+        ads.push({
+            id: i,
+            city: city,
+            district: district,
             name: name,
-            title: titles[Math.floor(Math.random()*titles.length)],
-            age: 30 + Math.floor(Math.random()*15),
-            height: 155 + Math.floor(Math.random()*20),
-            weight: 45 + Math.floor(Math.random()*15),
-            district: c === 'Москва' ? districtsMSK[Math.floor(Math.random()*districtsMSK.length)] : districtsSPB[Math.floor(Math.random()*districtsSPB.length)],
-            desc: 'Опытная пара. Только верификация. Безопасно. Есть стоп-слово.',
-            contact: fakeUser
+            title: titles[Math.floor(Math.random() * titles.length)],
+            age: 30 + Math.floor(Math.random() * 15),
+            height: 160 + Math.floor(Math.random() * 15),
+            weight: 50 + Math.floor(Math.random() * 10),
+            desc: 'Опытная пара. Только верификация. Безопасно.',
+            contact: '@' + name.toLowerCase().substring(0,3) + '_vip***'
         });
     }
 
-    let currentFilter = 'all';
-
-    // === ЛОГИКА ===
-    function filterByCity(city) {
-        currentFilter = city;
-        renderCatalog();
-    }
-
-    function renderCatalog() {
-        const grid = document.getElementById('partiesGrid');
-        if(!grid) return; // Защита от ошибки если элемент не найден
-        
+    // Рендер
+    function render() {
+        const grid = document.getElementById('grid');
         grid.innerHTML = '';
         
-        const filtered = currentFilter === 'all' ? parties : parties.filter(p => p.city === currentFilter);
-        
-        // Если ничего не найдено (на всякий случай)
-        if(filtered.length === 0) {
-            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--tg-hint-color);">Объявлений в этом городе пока нет :(</div>';
-            return;
-        }
-
-        filtered.forEach(p => {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.onclick = () => openProfile(p);
-            card.innerHTML = `
-                ${p.isNew ? '<div class="badge-new">NEW</div>' : ''}
+        ads.forEach(ad => {
+            const el = document.createElement('div');
+            el.className = 'card';
+            el.onclick = () => openModal(ad);
+            el.innerHTML = `
                 <div class="card-body">
-                    <div class="card-city">${p.city} • ${p.district}</div>
-                    <div class="card-title">${p.name}: ${p.title}</div>
-                    <div class="card-tags">
-                        <span class="tag">${p.age} лет</span>
-                        <span class="tag">${p.height} см</span>
-                    </div>
-                    
-                    <!-- РАЗМЫТЫЙ КОНТАКТ В КАРТОЧКЕ -->
-                    <div class="blurred-contact">
-                        <span class="lock-icon-small">🔒</span>
-                        <span style="filter: blur(3px); user-select: none;">${p.contact}</span>
-                        <div class="blur-overlay"></div>
+                    <div class="city-tag">${ad.city} • ${ad.district}</div>
+                    <div class="card-title">${ad.name}: ${ad.title}</div>
+                    <div class="blurred-box">
+                        <span class="lock-icon">🔒</span>
+                        <span class="blur-text">${ad.contact}</span>
                     </div>
                 </div>
             `;
-            grid.appendChild(card);
+            grid.appendChild(el);
         });
     }
 
-    function openProfile(p) {
-        document.getElementById('pName').innerText = `${p.name}, ${p.age} лет`;
-        document.getElementById('pCity').innerText = p.city;
-        document.getElementById('pDistrict').innerText = p.district;
-        document.getElementById('pAge').innerText = `${p.age} лет`;
-        document.getElementById('pParams').innerText = `${p.height} см / ${p.weight} кг`;
-        document.getElementById('pDesc').innerText = p.desc;
+    // Модалка
+    function openModal(ad) {
+        document.getElementById('m-name').innerText = ad.name + ', ' + ad.age + ' лет';
+        document.getElementById('m-city').innerText = ad.city;
+        document.getElementById('m-district').innerText = ad.district;
+        document.getElementById('m-age').innerText = ad.age + ' лет';
+        document.getElementById('m-stats').innerText = ad.height + ' / ' + ad.weight;
+        document.getElementById('m-desc').innerText = ad.desc;
+        document.getElementById('m-contact').innerText = ad.contact;
         
-        // В модалке тоже показываем размытый контакт, но крупнее
-        const blurEl = document.getElementById('pContactBlur');
-        blurEl.innerText = p.contact;
-        blurEl.style.filter = 'blur(5px)';
+        const link = `https://t.me/${MY_TG}?text=${encodeURIComponent('Привет, хочу контакт: ' + ad.name + ' (' + ad.city + ')')}`;
+        document.getElementById('m-link').href = link;
         
-        // Кнопка ведет к тебе в ЛС
-        const prefill = encodeURIComponent(`Привет! interested in ad by ${p.name} (${p.city}). Want full contact.`);
-        document.getElementById('pContactBtn').href = `https://t.me/${TG_USERNAME}?text=${prefill}`;
-        
-        document.getElementById('profile-modal').style.display = 'flex';
+        document.getElementById('modal').style.display = 'flex';
     }
 
     function closeModal() {
-        document.getElementById('profile-modal').style.display = 'none';
+        document.getElementById('modal').style.display = 'none';
     }
 
-    // АВТОГЕНЕРАЦИЯ (каждые 5 мин)
-    setInterval(() => {
-        const c = cities[Math.floor(Math.random()*2)];
-        const name = names[Math.floor(Math.random()*names.length)];
-        const newAd = {
-            id: Date.now(),
-            city: c,
-            name: name,
-            title: 'Новое объявление',
-            age: 30 + Math.floor(Math.random()*15),
-            height: 160 + Math.floor(Math.random()*15),
-            weight: 50 + Math.floor(Math.random()*10),
-            district: c === 'Москва' ? districtsMSK[0] : districtsSPB[0],
-            desc: 'Свежее объявление. Успей первым!',
-            contact: '@' + name.substring(0,2).toLowerCase() + 'new***',
-            isNew: true
-        };
-        parties.unshift(newAd);
-        renderCatalog();
-        setTimeout(() => { newAd.isNew = false; renderCatalog(); }, 10000);
-    }, 300000);
-
-    // Инициализация при загрузке
-    window.onload = function() {
-        renderCatalog();
-    };
+    // Запуск
+    window.onload = render;
 </script>
 </body>
 </html>
